@@ -77,20 +77,81 @@ Dalam konteks layanan pemasyarakatan, AI lebih tepat digunakan sebagai pendukung
 
 > Sebelum dikumpulkan, sesuaikan insight ini dengan pemahaman Anda sendiri berdasarkan paper dan pengalaman uji coba.
 
+
 ## 8. Uji Coba di Google Colab
+
+**Tanggal pengujian:** 21 Desember 2026
 
 **Notebook acuan:** [IT_Ticket_Classification.ipynb](https://github.com/Afrin1012/IT-support-ticket-classification/blob/main/IT_Ticket_Classification.ipynb)
 
-**Buka di Colab:** [Google Colab](https://colab.research.google.com/github/Afrin1012/IT-support-ticket-classification/blob/main/IT_Ticket_Classification.ipynb)
+### 8.1 Kendala dan Penyelesaian
 
-**Status:** belum dilakukan. Lengkapi bagian ini setelah menjalankan notebook secara pribadi.
+Dalam menjalankan notebook, saya menemukan beberapa kendala berikut:
 
-- Tanggal uji coba: [isi tanggal]
-- Langkah yang dilakukan: [isi langkah aktual]
-- Hasil atau pesan error: [isi sesuai output Colab]
-- Analisis singkat: [jelaskan yang Anda pelajari atau upaya perbaikan apabila terjadi error]
+| Kendala | Penyebab | Penyelesaian |
+|---|---|---|
+| FileNotFoundError | Dataset CSV belum tersedia di Colab | Mengunduh dan mengunggah dataset secara manual |
+| HTTP Error 403 | Permintaan pengunduhan otomatis ditolak oleh server Zenodo | Melakukan pengunduhan melalui browser |
+| ValueError pada train_test_split | Kolom ID terbaca sebagai label sehingga terbentuk 2.229 kategori unik | Mengubah kolom label menjadi `category_truth` |
 
-<!-- Unggah screenshot hasil/pesan error aktual ke repositori, lalu masukkan tautan Markdown gambar di sini. Jangan mengisi angka atau hasil yang belum diperoleh. -->
+Setelah dilakukan perbaikan, dataset berhasil divalidasi dengan jumlah 2.229 tiket dan 7 kategori.
+
+<img width="1512" height="982" alt="Screenshot 2026-12-21 at 20 38 40" src="https://github.com/user-attachments/assets/1e33039b-db46-4082-9862-ea577eae3db1" />
+
+
+### 8.2 Hasil Perbandingan Model
+
+Pengujian menggunakan 5-fold cross-validation menghasilkan rata-rata akurasi sebagai berikut:
+
+| Model | Accuracy |
+|---|---:|
+| Logistic Regression | 83,96% |
+| Linear SVC | 84,18% |
+| Naive Bayes | 80,88% |
+| Random Forest | 74,76% |
+
+Meskipun Linear SVC memperoleh rata-rata akurasi cross-validation tertinggi, notebook menggunakan Logistic Regression untuk klasifikasi akhir dan Live Demo.
+
+<img width="1512" height="982" alt="Screenshot 2026-12-21 at 21 07 52" src="https://github.com/user-attachments/assets/ec32079d-5fcf-4033-afca-b6cd553f760f" />
+
+
+### 8.3 Hasil Evaluasi Logistic Regression
+
+Dataset dibagi menjadi 80% data latih dan 20% data uji.
+
+| Metrik | Hasil |
+|---|---:|
+| Accuracy | 87% |
+| Macro Precision | 0,87 |
+| Macro Recall | 0,80 |
+| Macro F1-score | 0,83 |
+| Jumlah data uji | 446 |
+| Prediksi benar | 388 |
+| Prediksi salah | 58 |
+
+<img width="1512" height="982" alt="Screenshot 2026-12-21 at 21 07 58" src="https://github.com/user-attachments/assets/da9a764d-349d-4830-880e-d9f33e4d6db5" />
+
+
+### 8.4 Analisis Hasil
+
+Berdasarkan hasil pengujian, model mampu mengklasifikasikan tiket dengan akurasi sebesar 87%. Namun, menurut saya, akurasi yang tinggi belum cukup untuk menyimpulkan bahwa model mampu mengidentifikasi seluruh kategori secara optimal.
+
+Hal ini terlihat pada kategori Active Directory yang memiliki recall sebesar 52%. Sebanyak 11 dari 27 tiket pada kategori tersebut justru diprediksi sebagai Support General.
+
+Hasil pengujian ini juga tidak dapat langsung dibandingkan dengan akurasi 75% pada paper karena terdapat perbedaan metode dan skenario evaluasi. Potensi data leakage juga perlu diperiksa apabila ekstraksi fitur TF-IDF dilakukan sebelum pembagian data.
+<img width="1512" height="982" alt="Screenshot 2026-12-21 at 21 07 58" src="https://github.com/user-attachments/assets/6b591e78-c99f-445d-8749-bc6633ee8b1e" />
+
+### 8.5 Live Demo
+
+Model berhasil memberikan rekomendasi kategori dan prioritas berdasarkan deskripsi tiket. Sebagai contoh, pengaduan terkait gangguan jaringan menghasilkan kategori Support General dengan prioritas High.
+
+Dalam penerapannya pada layanan asistensi teknologi informasi di lingkungan pemasyarakatan, hasil prediksi tersebut sebaiknya digunakan sebagai rekomendasi awal yang tetap membutuhkan validasi oleh helpdesk. Label prioritas pada notebook juga dibentuk berdasarkan aturan kata kunci, sehingga belum merepresentasikan penilaian prioritas aktual dari petugas.
+
+**Status pengujian: Berhasil.**
+<img width="1512" height="982" alt="Screenshot 2026-12-21 at 21 06 44" src="https://github.com/user-attachments/assets/56fdc64c-9937-4d02-ad06-e7154301b6f3" />
+
+<img width="1512" height="982" alt="Screenshot 2026-12-21 at 21 16 06" src="https://github.com/user-attachments/assets/565b4121-b9f0-45b9-92f7-98eb9cbfb163" />
+
 
 ## 9. Sumber
 
